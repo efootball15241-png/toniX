@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090806">
+  <title>ToniX — Your Moment. Your Stage.</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#">Toni<span>X</span><small>GOLD PREMIUM</small></a>
+    <div class="top-actions">
+      <button class="outline" id="showUpload">＋ Upload</button>
+      <button class="gold-button" id="loginBtn">Log in</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <a class="active" href="#">⌂ <span>For You</span></a>
+      <a href="#" id="followingLink">◎ <span>Following</span></a>
+      <a href="#" id="exploreLink">⌕ <span>Explore</span></a>
+      <a href="#" id="sideUpload">＋ <span>Upload video</span></a>
+      <a href="#" id="profileLink">♙ <span>Profile</span></a>
+      <div class="side-note"><b>WELCOME TO TONIX</b><p>Create, watch and share short videos.</p></div>
+    </aside>
+
+    <main>
+      <section class="heading">
+        <div><p class="eyebrow">THE WORLD IS YOUR STAGE</p><h1>For You <span>✦</span></h1></div>
+        <p class="sub">Short videos · Worldwide</p>
+      </section>
+
+      <section class="upload-panel hidden" id="uploadPanel">
+        <div class="panel-head"><h2>Upload a video</h2><button class="close" id="closeUpload">×</button></div>
+        <p class="muted">এখন ভিডিওটি শুধু এই ডিভাইসে Preview হবে। Online upload পরের ধাপে চালু করব।</p>
+        <input id="videoFile" type="file" accept="video/*">
+        <video id="videoPreview" controls class="preview hidden"></video>
+        <input id="caption" class="caption" maxlength="150" placeholder="ভিডিওর ক্যাপশন লিখো...">
+        <button class="gold-button" id="previewBtn">Preview দেখো</button>
+      </section>
+
+      <article class="video-card">
+        <div class="video-stage" id="videoStage">
+          <div class="placeholder" id="placeholder">
+            <div class="play-mark">▶</div>
+            <h2>ToniX</h2>
+            <p>YOUR MOMENT. YOUR STAGE.</p>
+            <small>তোমার প্রথম ভিডিও এখানে দেখা যাবে</small>
+          </div>
+          <video id="feedVideo" class="feed-video hidden" controls playsinline></video>
+          <div class="video-caption"><b>@tonix_official</b><p id="feedCaption">Welcome to ToniX ✨ তোমার গল্প, তোমার ভিডিও, তোমার মঞ্চ।</p><small>♬ Original sound · ToniX</small></div>
+          <div class="video-actions">
+            <button class="round-action" id="likeBtn" aria-label="Like">♡</button><small id="likeCount">0</small>
+            <button class="round-action" id="commentBtn" aria-label="Comment">▤</button><small>Comment</small>
+            <button class="round-action" id="shareBtn" aria-label="Share">↗</button><small>Share</small>
+          </div>
+        </div>
+      </article>
+      <section class="comment-panel hidden" id="commentPanel">
+        <h2>Comments</h2><p class="muted">Comment feature পরের ধাপে account/database যুক্ত হলে চালু হবে।</p>
+      </section>
+    </main>
+
+    <aside class="rightbar">
+      <div class="info-card"><h3>✦ ToniX Community</h3><p>একটি নতুন Short Video Platform — সবার জন্য।</p></div>
+      <div class="info-card"><h3>Trending</h3><p>#ToniX<br>#Bangladesh<br>#ForYou<br>#CreatorLife</p></div>
+      <div class="info-card"><h3>Coming soon</h3><p>Accounts · Online Upload · Follow · Comments · Creator tools</p></div>
+    </aside>
+  </div>
+
+  <nav class="mobile-nav"><a href="#">⌂<small>Home</small></a><a href="#">⌕<small>Explore</small></a><a href="#" id="mobileUpload">＋<small>Upload</small></a><a href="#">♙<small>Profile</small></a></nav>
+  <div class="toast hidden" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
