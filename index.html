@@ -1,77 +1,25 @@
 <!doctype html>
-<html lang="bn">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#090806">
-  <title>ToniX — Your Moment. Your Stage.</title>
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#">Toni<span>X</span><small>GOLD PREMIUM</small></a>
-    <div class="top-actions">
-      <button class="outline" id="showUpload">＋ Upload</button>
-      <button class="gold-button" id="loginBtn">Log in</button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <a class="active" href="#">⌂ <span>For You</span></a>
-      <a href="#" id="followingLink">◎ <span>Following</span></a>
-      <a href="#" id="exploreLink">⌕ <span>Explore</span></a>
-      <a href="#" id="sideUpload">＋ <span>Upload video</span></a>
-      <a href="#" id="profileLink">♙ <span>Profile</span></a>
-      <div class="side-note"><b>WELCOME TO TONIX</b><p>Create, watch and share short videos.</p></div>
-    </aside>
-
-    <main>
-      <section class="heading">
-        <div><p class="eyebrow">THE WORLD IS YOUR STAGE</p><h1>For You <span>✦</span></h1></div>
-        <p class="sub">Short videos · Worldwide</p>
-      </section>
-
-      <section class="upload-panel hidden" id="uploadPanel">
-        <div class="panel-head"><h2>Upload a video</h2><button class="close" id="closeUpload">×</button></div>
-        <p class="muted">এখন ভিডিওটি শুধু এই ডিভাইসে Preview হবে। Online upload পরের ধাপে চালু করব।</p>
-        <input id="videoFile" type="file" accept="video/*">
-        <video id="videoPreview" controls class="preview hidden"></video>
-        <input id="caption" class="caption" maxlength="150" placeholder="ভিডিওর ক্যাপশন লিখো...">
-        <button class="gold-button" id="previewBtn">Preview দেখো</button>
-      </section>
-
-      <article class="video-card">
-        <div class="video-stage" id="videoStage">
-          <div class="placeholder" id="placeholder">
-            <div class="play-mark">▶</div>
-            <h2>ToniX</h2>
-            <p>YOUR MOMENT. YOUR STAGE.</p>
-            <small>তোমার প্রথম ভিডিও এখানে দেখা যাবে</small>
-          </div>
-          <video id="feedVideo" class="feed-video hidden" controls playsinline></video>
-          <div class="video-caption"><b>@tonix_official</b><p id="feedCaption">Welcome to ToniX ✨ তোমার গল্প, তোমার ভিডিও, তোমার মঞ্চ।</p><small>♬ Original sound · ToniX</small></div>
-          <div class="video-actions">
-            <button class="round-action" id="likeBtn" aria-label="Like">♡</button><small id="likeCount">0</small>
-            <button class="round-action" id="commentBtn" aria-label="Comment">▤</button><small>Comment</small>
-            <button class="round-action" id="shareBtn" aria-label="Share">↗</button><small>Share</small>
-          </div>
-        </div>
-      </article>
-      <section class="comment-panel hidden" id="commentPanel">
-        <h2>Comments</h2><p class="muted">Comment feature পরের ধাপে account/database যুক্ত হলে চালু হবে।</p>
-      </section>
-    </main>
-
-    <aside class="rightbar">
-      <div class="info-card"><h3>✦ ToniX Community</h3><p>একটি নতুন Short Video Platform — সবার জন্য।</p></div>
-      <div class="info-card"><h3>Trending</h3><p>#ToniX<br>#Bangladesh<br>#ForYou<br>#CreatorLife</p></div>
-      <div class="info-card"><h3>Coming soon</h3><p>Accounts · Online Upload · Follow · Comments · Creator tools</p></div>
-    </aside>
-  </div>
-
-  <nav class="mobile-nav"><a href="#">⌂<small>Home</small></a><a href="#">⌕<small>Explore</small></a><a href="#" id="mobileUpload">＋<small>Upload</small></a><a href="#">♙<small>Profile</small></a></nav>
-  <div class="toast hidden" id="toast"></div>
-  <script src="app.js"></script>
-</body>
-</html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><title>ToniX — Discover the Next</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;600;700;800&family=Playfair+Display:wght@700;800&display=swap');
+:root{--bg:#090909;--gold:#d7b66a;--light:#f3dc9b;--muted:#aaa397;--white:#f8f5ed}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font-family:'DM Sans',sans-serif;padding-bottom:80px}.top{height:62px;position:sticky;top:0;background:#090909ed;border-bottom:1px solid #302819;display:flex;align-items:center;justify-content:space-between;padding:0 18px;z-index:4}.brand{font-size:23px;font-weight:800}.brand b{color:var(--gold)}.mark{display:inline-grid;place-items:center;width:30px;height:30px;border:1px solid var(--gold);border-radius:9px;color:var(--gold);font-family:Georgia;margin-right:8px}.top button{background:none;border:0;color:var(--light);font-size:26px}.tabs{height:52px;display:flex;justify-content:center;gap:30px;border-bottom:1px solid #242016}.tab{background:none;border:0;color:#958d7e;font-weight:700}.tab.active{color:var(--light);border-bottom:2px solid var(--gold)}.feed{max-width:470px;margin:auto;padding:15px 12px}.card{height:min(74vh,680px);min-height:480px;position:relative;overflow:hidden;border:1px solid #4b3b20;border-radius:17px;margin-bottom:18px;background:radial-gradient(circle at 68% 20%,#80602d,#292012 36%,#080808 78%)}.card.two{background:radial-gradient(circle at 50% 44%,#5a411e,#15120e 48%,#050505)}.art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font:800 clamp(34px,9vw,58px) 'Playfair Display';line-height:1.05;text-shadow:0 3px 20px #000}.art b{color:var(--light)}.sun{position:absolute;width:180px;height:180px;border-radius:50%;right:12%;top:16%;background:linear-gradient(140deg,#fff0b7,#bd8735);box-shadow:0 0 70px #d4a64b55}.hill{position:absolute;bottom:-12%;left:-25%;width:150%;height:48%;border-radius:50% 50% 0 0;background:linear-gradient(140deg,#554323,#080808);transform:rotate(-8deg)}.art span.text{position:relative;z-index:2}.ring{position:absolute;width:220px;height:220px;border:2px solid var(--gold);border-radius:50%;box-shadow:0 0 30px #d7b66a66}.hint{position:absolute;top:13px;left:12px;background:#0009;border:1px solid #ffffff2a;border-radius:20px;padding:7px 10px;font-size:10px;color:var(--light)}.details{position:absolute;bottom:0;left:0;right:0;padding:65px 75px 20px 15px;background:linear-gradient(transparent,#000d)}.creator{display:flex;align-items:center;gap:9px}.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#f3dc9b,#936b2b);color:#171109;font-weight:800}.creator small{display:block;color:#c5bda9;font-size:10px;margin-top:3px}.follow{margin-left:auto;border:1px solid var(--gold);background:none;color:var(--light);border-radius:7px;padding:7px;font-weight:700}.desc{font-size:13px;margin:12px 0 0}.actions{position:absolute;right:12px;bottom:23px;display:flex;flex-direction:column;gap:17px}.act{border:0;background:none;color:white;text-shadow:0 2px 8px #000;display:flex;flex-direction:column;align-items:center;font-size:27px}.act small{font-size:10px}.liked{color:#ff627d}.upload{max-width:446px;margin:20px auto 35px;padding:20px;border:1px solid #4b3b20;border-radius:17px;background:#15120d}.eyebrow{color:var(--gold);font-size:10px;letter-spacing:2px;font-weight:800}.upload h2{font:700 25px 'Playfair Display';margin:8px 0}.upload p{font-size:13px;color:var(--muted);line-height:1.5}.upload label{display:inline-block;background:linear-gradient(120deg,#f3dc9b,#b88734);color:#171109;font-weight:800;padding:12px 17px;border-radius:10px}.upload video{width:100%;max-height:320px;margin-top:15px;border-radius:12px;background:#000}.note{font-size:11px!important}.bottom{position:fixed;bottom:0;left:0;right:0;height:68px;background:#0b0b0bf5;border-top:1px solid #302819;display:flex;justify-content:space-around;align-items:center;z-index:5}.bottom button{background:none;border:0;color:#a59c8d;font-size:21px}.bottom small{display:block;font-size:9px}.bottom .plus{background:linear-gradient(120deg,#f3dc9b,#b88734);color:#171109;border-radius:9px;font-size:27px;width:43px;height:35px}.toast{position:fixed;bottom:82px;left:50%;transform:translate(-50%,15px);opacity:0;background:var(--light);color:#171109;padding:10px 16px;border-radius:30px;font-size:12px;font-weight:700;transition:.2s;z-index:10;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}dialog{background:#15120d;color:white;border:1px solid var(--gold);border-radius:16px;width:min(92vw,430px)}dialog input{width:70%;padding:11px;background:#080808;color:white;border:1px solid #6a542d;border-radius:8px}dialog button{padding:11px;background:var(--gold);border:0;border-radius:8px;font-weight:700}
+</style></head><body>
+<header class="top"><div class="brand"><span class="mark">T</span>Toni<b>X</b></div><button onclick="notify('Search is coming soon')">⌕</button></header>
+<nav class="tabs"><button class="tab active" onclick="switchTab(this)">For You</button><button class="tab" onclick="switchTab(this)">Following</button><button class="tab" onclick="switchTab(this)">Trending</button></nav>
+<main class="feed">
+<article class="card"><div class="sun"></div><div class="hill"></div><div class="art"><span class="text">MAKE EVERY<br><b>MOMENT GOLDEN.</b></span></div><div class="hint">TONIX CREATOR PREVIEW</div><div class="details"><div class="creator"><span class="avatar">T</span><div><b>@tonimoments</b><small>Original sound · ToniX</small></div><button class="follow" onclick="follow(this)">Follow +</button></div><p class="desc">Golden hour, golden energy ✨ #ToniX #moments</p></div><div class="actions"><button class="act" onclick="like(this)">♡<small>1.2K</small></button><button class="act" onclick="comments()">▢<small>86</small></button><button class="act" onclick="share()">➦<small>Share</small></button><button class="act" onclick="notify('Sound controls coming soon')">♫<small>Sound</small></button></div></article>
+<article class="card two"><div class="ring"></div><div class="art"><span class="text">CREATE<br><b>WITHOUT LIMITS</b></span></div><div class="hint">TONIX CREATOR PREVIEW</div><div class="details"><div class="creator"><span class="avatar">X</span><div><b>@tonixstudio</b><small>Original sound · ToniX</small></div><button class="follow" onclick="follow(this)">Follow +</button></div><p class="desc">Your creativity belongs here. 🚀 #CreateOnToniX</p></div><div class="actions"><button class="act" onclick="like(this)">♡<small>942</small></button><button class="act" onclick="comments()">▢<small>42</small></button><button class="act" onclick="share()">➦<small>Share</small></button><button class="act" onclick="notify('Sound controls coming soon')">♫<small>Sound</small></button></div></article>
+</main>
+<section class="upload"><span class="eyebrow">CREATOR STUDIO</span><h2>Share your moment</h2><p>Choose a video from your phone to preview it on ToniX.</p><label>＋ Upload video<input id="video" type="file" accept="video/*" hidden></label><video id="preview" controls playsinline hidden></video><p class="note">This starter previews videos on your device only. Public video uploads, accounts and permanent likes/comments need a backend and storage service.</p></section>
+<nav class="bottom"><button onclick="scrollTo(0,0)">⌂<small>Home</small></button><button onclick="notify('Discover is coming soon')">⌕<small>Discover</small></button><button class="plus" onclick="document.getElementById('video').click()">＋</button><button onclick="notify('Inbox is coming soon')">▤<small>Inbox</small></button><button onclick="notify('Profile is coming soon')">◉<small>Profile</small></button></nav>
+<div class="toast" id="toast"></div><dialog id="comments"><h3>Comments</h3><p>@sadia This vibe is everything ✨</p><p>@jisan Welcome to ToniX!</p><input id="comment" placeholder="Add a comment"><button onclick="addComment()">Send</button><button onclick="document.getElementById('comments').close()">Close</button></dialog>
+<script>
+let timer;function notify(t){let e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>e.classList.remove('show'),2200)}
+function like(b){let yes=b.classList.toggle('liked');b.firstChild.textContent=yes?'♥':'♡';notify(yes?'Liked ❤️':'Like removed')}
+function follow(b){b.textContent=b.textContent.includes('Follow')?'Following ✓':'Follow +';notify('Follow status changed')}
+function comments(){document.getElementById('comments').showModal()}
+function addComment(){let v=document.getElementById('comment');if(v.value.trim()){let p=document.createElement('p');p.textContent='@you '+v.value;document.getElementById('comments').insertBefore(p,v);v.value='';notify('Comment added in preview')}}
+async function share(){try{if(navigator.share)await navigator.share({title:'ToniX',text:'Discover ToniX',url:location.href});else{await navigator.clipboard.writeText(location.href);notify('Link copied')}}catch(e){}}
+function switchTab(b){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');notify(b.textContent+' demo feed')}
+document.getElementById('video').addEventListener('change',e=>{let f=e.target.files[0];if(f){let v=document.getElementById('preview');v.src=URL.createObjectURL(f);v.hidden=false;v.scrollIntoView({behavior:'smooth',block:'center'});notify('Video preview ready')}});
+</script></body></html>
