@@ -1,0 +1,11 @@
+{
+  "name": "ToniX",
+  "short_name": "ToniX",
+  "description": "Gold Premium Short Video Platform",
+  "start_url": "/toniX/",
+  "scope": "/toniX/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#D4AF37",
+  "orientation": "any"
+}
