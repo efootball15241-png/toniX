@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909">
+<title>ToniX — Videos</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--gold:#e5bd63;--muted:#aaa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px system-ui,Arial,sans-serif}
+header{position:sticky;top:0;z-index:5;background:#090909ed;border-bottom:1px solid #292929;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:23px;font-weight:900;letter-spacing:1px;color:var(--gold)}button,.btn{border:0;border-radius:10px;background:var(--gold);color:#17120a;font-weight:800;padding:11px 15px;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}.ghost{background:#292929;color:#fff}
+main{max-width:760px;margin:auto;padding:16px}.panel{background:var(--panel);border:1px solid #303030;border-radius:16px;padding:16px;margin:12px 0}
+h2{font-size:18px;margin:0 0 12px}input,textarea{width:100%;background:#0c0c0c;color:#fff;border:1px solid #444;border-radius:10px;padding:12px;margin:7px 0 12px;font:inherit}
+textarea{min-height:70px;resize:vertical}.hint,.muted{color:var(--muted);font-size:13px}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+#status{margin-top:10px;color:var(--gold);font-size:14px;white-space:pre-wrap}.video-card{background:#111;border:1px solid #292929;border-radius:16px;overflow:hidden;margin:16px 0}
+video{display:block;width:100%;max-height:75vh;background:#000;object-fit:contain}.video-info{padding:13px}.video-info p{margin:7px 0}.tag{color:var(--gold);font-size:12px}
+#feed:empty:after{content:"No videos found yet.";display:block;text-align:center;color:var(--muted);padding:30px}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header><div class="brand">ToniX</div><div class="row"><span id="userLabel" class="muted">Checking login…</span><button id="logoutBtn" class="ghost hidden">Log out</button></div></header>
+<main>
+<section class="panel">
+<h2>Upload a video</h2>
+<p class="hint">Choose an MP4 or WebM video up to 50 MB. You must be logged in to upload.</p>
+<label for="videoFile" class="muted">Select video</label>
+<input id="videoFile" type="file" accept="video/mp4,video/webm">
+<label for="caption" class="muted">Caption</label>
+<textarea id="caption" maxlength="500" placeholder="Write something about your video…"></textarea>
+<div class="row"><button id="uploadBtn" disabled>Upload video</button><span id="progress" class="muted"></span></div>
+<div id="status" role="status"></div>
+</section>
+<section>
+<h2>Latest videos</h2>
+<p class="hint">Public videos stored in ToniX.</p>
+<div id="feed"></div>
+</section>
+</main>
+<script>
+(() => {
+  const SUPABASE_URL = "https://snqkwzkwpcdcqzealwnk.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_NF4uvRrU64L2Rdx8cbpbVQ_ROWlSDBF";
+  const BUCKET = "videos";
+  const client = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+  const $ = id => document.getElementById(id);
+  let currentUser = null;
+
+  function message(text, error=false) {
+    $("status").textContent = text;
+    $("status").style.color = error ? "#ff8585" : "var(--gold)";
+  }
+  function safeText(value) {
+    const el = document.createElement("span");
+    el.textContent = value || "";
+    return el.innerHTML;
+  }
+  async function refreshSession() {
+    const { data, error } = await client.auth.getSession();
+    if (error) message(error.message, true);
+    currentUser = data.session?.user || null;
+    $("userLabel").textContent = currentUser ? (currentUser.email || "Logged in") : "Not logged in";
+    $("uploadBtn").disabled = !currentUser;
+    $("logoutBtn").classList.toggle("hidden", !currentUser);
+    if (!currentUser) message("Log in through your ToniX account first. This page uses the same Supabase project.");
+  }
+  $("logoutBtn").addEventListener("click", async () => {
+    await client.auth.signOut();
+    await refreshSession();
+  });
+  client.auth.onAuthStateChange(() => refreshSession());
+
+  function addVideo(path, caption, owner) {
+    const { data } = client.storage.from(BUCKET).getPublicUrl(path);
+    const card = document.createElement("article");
+    card.className = "video-card";
+    const video = document.createElement("video");
+    video.src = data.publicUrl;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("aria-label", "ToniX video");
+    const info = document.createElement("div");
+    info.className = "video-info";
+    const cap = document.createElement("p");
+    cap.textContent = caption || "No caption";
+    const meta = document.createElement("div");
+    meta.className = "tag";
+    meta.textContent = "TONIX • " + (owner || "Creator");
+    info.append(cap, meta);
+    card.append(video, info);
+    $("feed").append(card);
+  }
+
+  async function loadFeed() {
+    $("feed").replaceChildren();
+    const { data: folders, error } = await client.storage.from(BUCKET).list("", { limit: 100, sortBy: { column: "name", order: "desc" } });
+    if (error) {
+      message("Could not load videos: " + error.message + ". Check the bucket SELECT policy.", true);
+      return;
+    }
+    let entries = [];
+    for (const folder of (folders || [])) {
+      if (!folder.id) {
+        const { data: files, error: listError } = await client.storage.from(BUCKET).list(folder.name, { limit: 100, sortBy: { column: "created_at", order: "desc" } });
+        if (!listError) {
+          for (const file of (files || [])) {
+            if (file.name && /\.(mp4|webm)$/i.test(file.name)) {
+              entries.push({ path: folder.name + "/" + file.name, created: file.created_at || file.updated_at || "" });
+            }
+          }
+        }
+      }
+    }
+    entries.sort((a,b) => String(b.created).localeCompare(String(a.created)));
+    for (const entry of entries.slice(0,50)) addVideo(entry.path, "", "ToniX creator");
+    if (!entries.length) $("feed").innerHTML = '<div class="panel muted">No uploaded videos yet. Be the first to upload!</div>';
+  }
+
+  $("uploadBtn").addEventListener("click", async () => {
+    if (!currentUser) return message("Please log in first.", true);
+    const file = $("videoFile").files[0];
+    if (!file) return message("Select a video first.", true);
+    if (!/^video\/(mp4|webm)$/.test(file.type)) return message("Only MP4 and WebM videos are supported.", true);
+    if (file.size > 50 * 1024 * 1024) return message("This video is over the 50 MB limit.", true);
+    const ext = file.type === "video/webm" ? "webm" : "mp4";
+    const path = currentUser.id + "/" + crypto.randomUUID() + "." + ext;
+    $("uploadBtn").disabled = true;
+    $("progress").textContent = "Uploading…";
+    message("Uploading video. Please keep this page open.");
+    const { error } = await client.storage.from(BUCKET).upload(path, file, {
+      contentType: file.type,
+      upsert: false,
+      cacheControl: "3600"
+    });
+    $("uploadBtn").disabled = false;
+    $("progress").textContent = "";
+    if (error) return message("Upload failed: " + error.message, true);
+    const caption = $("caption").value.trim();
+    addVideo(path, caption, currentUser.email || "You");
+    $("videoFile").value = "";
+    $("caption").value = "";
+    message("Video uploaded successfully!");
+    await loadFeed();
+  });
+
+  refreshSession().then(loadFeed);
+})();
+</script>
+</body>
+</html>
