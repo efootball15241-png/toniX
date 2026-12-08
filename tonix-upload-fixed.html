@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090909"><title>ToniX Upload</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:22px;background:#090909;color:#fff;font:16px system-ui}.panel{max-width:520px;margin:24px auto;padding:22px;background:#171117;border:1px solid #713858;border-radius:18px}h1{color:#ff70b5}label{display:block;margin:16px 0 7px}input,textarea{width:100%;padding:13px;background:#090909;color:#fff;border:1px solid #68405a;border-radius:10px;font:inherit}button{padding:13px;border:0;border-radius:10px;background:#e73591;color:white;font-weight:800;font-size:16px;cursor:pointer}.actions{display:flex;gap:10px}.actions button{flex:1}#choose{display:block;width:100%;margin:15px 0;background:#30202b;border:1px dashed #ff70b5}#file{display:none}video{width:100%;max-height:300px;margin-top:12px}#status{margin-top:15px;padding:12px;border-radius:9px;background:#281724;min-height:45px;overflow-wrap:anywhere}small{color:#c8b6c2}
+</style>
+</head>
+<body><main class="panel">
+<h1>ToniX • Video Upload</h1>
+<p>প্রথমে Login করো, তারপর ভিডিও বেছে Upload Now চাপো।</p>
+<label>Email</label><input id="email" type="email" autocomplete="email" placeholder="Email address">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button id="login">Login</button><button id="signup">Sign up</button></div>
+<button id="logout" style="display:none;margin-top:10px;background:#44313f">Logout</button>
+<label id="choose" for="file" style="text-align:center;padding:15px;border-radius:10px">＋ Choose video from phone</label>
+<input id="file" type="file" accept="video/*">
+<video id="preview" controls playsinline hidden></video>
+<label>Caption</label><textarea id="caption" rows="3" maxlength="300" placeholder="Write a caption..."></textarea>
+<button id="upload" style="width:100%;margin-top:14px" disabled>Upload Now</button>
+<div id="status" role="status">Page loaded. Email ও password দিয়ে Login করো।</div>
+<p><small>৫০ MB পর্যন্ত ভিডিও। MP4 recommended.</small></p>
+</main>
+<script>
+(function(){
+const $=id=>document.getElementById(id), say=t=>$("status").textContent=t;
+let client=null, file=null, url="";
+function sessionUI(s){$("logout").style.display=s?"block":"none";$("login").disabled=!!s;$("signup").disabled=!!s;$("upload").disabled=!s||!file;}
+function loadClient(){
+ if(window.supabase&&window.supabase.createClient){
+  try{
+   client=window.supabase.createClient("https://snqkwzkwpcdcqzealwnk.supabase.co","sb_publishable_NF4uvRrU64L2Rdx8cbpbVQ_ROWlSDBF");
+   client.auth.getSession().then(({data,error})=>{if(error)say("Session error: "+error.message);sessionUI(data&&data.session);});
+   client.auth.onAuthStateChange((_e,s)=>sessionUI(s));
+   return true;
+  }catch(e){say("Supabase start error: "+e.message);return false;}
+ }
+ say("Supabase library load হয়নি। Internet চালু করে Chrome-এ page reload করো।");
+ return false;
+}
+async function auth(mode){
+ if(!client){say("Supabase connect হয়নি। Page reload করে আবার চেষ্টা করো।");return;}
+ const email=$("email").value.trim(),password=$("password").value;
+ if(!email||!password){say("Email এবং password দুটোই লিখো।");return;}
+ if(password.length<6){say("Password কমপক্ষে ৬ অক্ষরের হতে হবে।");return;}
+ const b=mode==="login"?$("login"):$("signup");b.disabled=true;say(mode==="login"?"Login হচ্ছে...":"Account তৈরি হচ্ছে...");
+ try{
+  const r=mode==="login"?await client.auth.signInWithPassword({email,password}):await client.auth.signUp({email,password});
+  if(r.error){say("Supabase: "+r.error.message);return;}
+  if(mode==="signup"&&!r.data.session){say("Account তৈরি হয়েছে। Email verification করে তারপর Login করো।");return;}
+  say(mode==="login"?"Login successful.":"Signup successful.");sessionUI(r.data.session);
+ }catch(e){say("Connection error: "+(e.message||e));}
+ finally{b.disabled=false;}
+}
+$("login").addEventListener("click",()=>auth("login"));
+$("signup").addEventListener("click",()=>auth("signup"));
+$("logout").addEventListener("click",async()=>{if(!client)return;const {error}=await client.auth.signOut();say(error?"Logout error: "+error.message:"Logout successful.");});
+$("file").addEventListener("change",()=>{
+ file=$("file").files[0]||null;
+ if(!file){$("preview").hidden=true;sessionUI(null);return;}
+ if(!file.type.startsWith("video/")){file=null;say("Video file বেছে নাও।");return;}
+ if(file.size>50*1024*1024){file=null;$("file").value="";say("ভিডিও ৫০ MB-এর বেশি। ৫০ MB-এর ছোট ভিডিও দাও।");return;}
+ $("preview").src=URL.createObjectURL(file);$("preview").hidden=false;say("Video selected: "+file.name);
+ if(client)client.auth.getSession().then(({data})=>sessionUI(data.session));
+});
+$("upload").addEventListener("click",async()=>{
+ if(!client||!file){say("Login করে ভিডিও বেছে নাও।");return;}
+ $("upload").disabled=true;say("Upload শুরু হচ্ছে...");
+ try{
+  const {data:{user},error:ue}=await client.auth.getUser();if(ue||!user){say("Login session নেই। আবার Login করো.");return;}
+  const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,"_"),path=user.id+"/"+Date.now()+"-"+safe;
+  const {error}=await client.storage.from("videos").upload(path,file,{upsert:false,contentType:file.type});
+  if(error){say("Upload failed: "+error.message);return;}
+  url=client.storage.from("videos").getPublicUrl(path).data.publicUrl;
+  say("Upload complete! Public link: "+url);
+ }catch(e){say("Upload error: "+(e.message||e));}
+ finally{$("upload").disabled=false;}
+});
+const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+s.onload=loadClient;s.onerror=()=>say("Supabase CDN load হয়নি। অন্য browser/Internet দিয়ে চেষ্টা করো।");
+document.head.appendChild(s);
+})();
+</script></body></html>
